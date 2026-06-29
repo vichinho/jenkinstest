@@ -4,27 +4,42 @@ pipeline {
     stages {
         stage('Build') {
             steps {
-                sh 'python3 --version'
-                sh 'pipenv install'
+                sh '''
+                    python3 --version
+                    python3 -m venv .venv
+                    . .venv/bin/activate
+                    python -m pip install --upgrade pip
+                    python -m pip install pipenv
+                    python -m pipenv install
+                '''
             }
         }
 
         stage('Test') {
             steps {
-                sh 'pipenv run pytest'
+                sh '''
+                    . .venv/bin/activate
+                    python -m pipenv run pytest
+                '''
             }
         }
 
         stage('Analyze') {
             steps {
-                sh 'pipenv run python -m py_compile app.py'
+                sh '''
+                    . .venv/bin/activate
+                    python -m py_compile app.py
+                '''
             }
         }
 
         stage('Dependency Management') {
             steps {
-                sh 'pipenv lock'
-                sh 'pipenv update'
+                sh '''
+                    . .venv/bin/activate
+                    python -m pipenv lock
+                    python -m pipenv update
+                '''
             }
         }
 
@@ -32,6 +47,12 @@ pipeline {
             steps {
                 sh 'echo "Deploy de prueba completado"'
             }
+        }
+    }
+
+    post {
+        always {
+            sh 'rm -rf .venv'
         }
     }
 }
